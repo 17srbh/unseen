@@ -3,6 +3,7 @@ import { BookOpen, LogOut, RefreshCw, Sparkles, TrendingUp, ArrowRight } from "l
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext.jsx";
 import { fetchMyProfile } from "../api/learnerApi.js";
+import ConsistencyCard from "../features/consistency/ConsistencyCard.jsx";
 
 // Loads the signed-in learner's server-owned profile through the authenticated API.
 export default function DashboardPage() {
@@ -84,6 +85,10 @@ export default function DashboardPage() {
           </>
         ) : null}
       </section>
+
+      {!profileLoading && !profileError && profile && (
+        <ConsistencyCard consistency={profile.consistency} />
+      )}
 
       <section className="learner-empty-card">
         <div className="learner-empty-icon"><BookOpen size={25} /></div>
