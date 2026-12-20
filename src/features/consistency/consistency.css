@@ -1,0 +1,150 @@
+/* Standalone presentation styles for the reusable consistency progression card. */
+.consistency-card {
+  max-width: 700px;
+  margin: 0 0 22px;
+  padding: 28px 32px;
+  border: 1px solid rgba(139, 227, 193, .18);
+  border-radius: 15px;
+  background: linear-gradient(135deg, rgba(18, 39, 48, .96), rgba(12, 27, 35, .96));
+}
+.consistency-card-heading,
+.consistency-current,
+.consistency-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.consistency-card-heading h2 {
+  margin: 9px 0 5px;
+  color: #edf5f1;
+  font: 700 21px var(--heading);
+}
+.consistency-card-heading p {
+  margin: 0;
+  color: #8fa5a6;
+  font-size: 11px;
+}
+.consistency-heading-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  color: #f0c96e;
+  background: rgba(240, 201, 110, .11);
+}
+.consistency-current {
+  align-items: flex-end;
+  margin-top: 25px;
+  padding: 17px;
+  border: 1px solid rgba(139, 227, 193, .12);
+  border-radius: 10px;
+  background: rgba(5, 16, 23, .28);
+}
+.consistency-current > div:first-child {
+  display: grid;
+  justify-items: start;
+  gap: 9px;
+}
+.consistency-label {
+  color: #849a9d;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .15em;
+}
+.consistency-tier {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  padding: 7px 13px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.consistency-tier--yellow {
+  color: #f1d27f;
+  border-color: rgba(241, 210, 127, .34);
+  background: rgba(241, 210, 127, .09);
+}
+.consistency-tier--green {
+  color: #8be3c1;
+  border-color: rgba(139, 227, 193, .38);
+  background: rgba(139, 227, 193, .10);
+}
+.consistency-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #9aadaf;
+  font-size: 10px;
+  text-align: right;
+}
+.consistency-best svg { color: #f1d27f; flex: 0 0 auto; }
+.consistency-best strong { color: #eaf4ef; }
+.consistency-progress-block { margin-top: 23px; }
+.consistency-progress-copy {
+  margin-bottom: 10px;
+  color: #9aadaf;
+  font-size: 10px;
+}
+.consistency-progress-copy strong {
+  color: #e6f1eb;
+  font-size: 11px;
+}
+.consistency-progress-track {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #263a40;
+}
+.consistency-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #d7ad55, #f1d27f);
+  transition: width .35s ease;
+}
+.consistency-progress-block > p {
+  margin: 9px 0 0;
+  color: #83999b;
+  font-size: 10px;
+}
+.consistency-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.consistency-stats > div {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid rgba(139, 227, 193, .10);
+  border-radius: 9px;
+  background: rgba(139, 227, 193, .03);
+}
+.consistency-stats strong {
+  color: #eef7f2;
+  font: 700 24px var(--heading);
+}
+.consistency-stats span {
+  color: #8fa5a6;
+  font-size: 10px;
+}
+.consistency-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 18px;
+  color: #7f9699;
+  font-size: 10px;
+  line-height: 1.7;
+}
+.consistency-note svg { flex: 0 0 auto; margin-top: 1px; color: var(--mint); }
+@media (max-width: 540px) {
+  .consistency-card { padding: 23px 19px; }
+  .consistency-current { align-items: flex-start; flex-direction: column; }
+  .consistency-best { text-align: left; }
+}
