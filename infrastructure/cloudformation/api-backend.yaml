@@ -73,6 +73,7 @@ Resources:
                 Effect: Allow
                 Action:
                   - dynamodb:GetItem
+                  - dynamodb:Query
                   - dynamodb:PutItem
                   - dynamodb:TransactWriteItems
                 Resource: !Sub 'arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${LearningTableName}'
@@ -106,7 +107,7 @@ Resources:
       Code:
         ZipFile: |
           const crypto = require("node:crypto");
-          const { DynamoDBClient, GetItemCommand, PutItemCommand, TransactWriteItemsCommand } = require("@aws-sdk/client-dynamodb");
+          const { DynamoDBClient, GetItemCommand, QueryCommand, PutItemCommand, TransactWriteItemsCommand } = require("@aws-sdk/client-dynamodb");
           const { SecretsManagerClient, GetSecretValueCommand } = require("@aws-sdk/client-secrets-manager");
           
           const dynamodb = new DynamoDBClient({});
@@ -388,6 +389,37 @@ Resources:
             return result.Item ? fromItem(result.Item) : null;
           }
           
+          async function listCompletedLearningDays(userSub) {
+            const completedAt = [];
+            let exclusiveStartKey;
+
+            do {
+              const result = await dynamodb.send(new QueryCommand({
+                TableName: tableName,
+                KeyConditionExpression: "PK = :pk AND begins_with(SK, :prefix)",
+                FilterExpression: "#status = :completed",
+                ProjectionExpression: "#status, completedAt",
+                ExpressionAttributeNames: { "#status": "status" },
+                ExpressionAttributeValues: {
+                  ":pk": { S: "USER#" + userSub },
+                  ":prefix": { S: "SESSION#" },
+                  ":completed": { S: "COMPLETED" }
+                },
+                ExclusiveStartKey: exclusiveStartKey,
+                ConsistentRead: true
+              }));
+
+              for (const item of result.Items || []) {
+                const session = fromItem(item);
+                if (session.completedAt) completedAt.push(session.completedAt);
+              }
+
+              exclusiveStartKey = result.LastEvaluatedKey;
+            } while (exclusiveStartKey);
+
+            return completedAt.sort();
+          }
+
           async function saveSession(session, expectedVersion) {
             const params = {
               TableName: tableName,
@@ -640,6 +672,11 @@ Resources:
                 return response(200, { user: { sub: userSub }, profile });
               }
           
+              if (event.routeKey === "GET /v1/me/consistency") {
+                const completedAt = await listCompletedLearningDays(userSub);
+                return response(200, { completedAt });
+              }
+
               if (event.routeKey === "POST /v1/sessions") {
                 return await createSession(userSub, parseBody(event));
               }
@@ -723,6 +760,17 @@ Resources:
     Properties:
       ApiId: !Ref LearningApi
       RouteKey: 'GET /v1/me'
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoJwtAuthorizer
+      AuthorizationScopes:
+        - openid
+      Target: !Sub 'integrations/${ApiIntegration}'
+
+  GetMyConsistencyActivityRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref LearningApi
+      RouteKey: 'GET /v1/me/consistency'
       AuthorizationType: JWT
       AuthorizerId: !Ref CognitoJwtAuthorizer
       AuthorizationScopes:
